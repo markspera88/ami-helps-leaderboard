@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ami Helps Partner Leaderboard</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+  /* Layout: single centered column, summary → prize → leaderboard */
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --fg: #17202b; --muted: #5d6877; --line: #e1e5eb;
+    --accent: #2f5bd3; --ok: #1d8a5a; --ok-soft: #e6f4ed; --warn: #b26b00; --pip: #e4e8ee;
+    --display: "Space Grotesk", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif;
+    --radius: 10px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f141b; --panel: #161d26; --fg: #e8edf3; --muted: #9aa6b5; --line: #26303c;
+      --accent: #7c9cff; --ok: #4cc38a; --ok-soft: #17362a; --warn: #e0a341; --pip: #2a3441; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+  h1, h2, p { margin: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; text-wrap: balance; }
+  .lede { margin-top: 10px; color: var(--muted); max-width: 65ch; }
+  .lede b { color: var(--fg); font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .kpi-label, .kpi-note { font-size: 12.5px; color: var(--muted); }
+  .kpi-value { font-family: var(--display); font-size: 36px; font-weight: 500; line-height: 1.1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .prize { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; }
+  @media (max-width: 720px) { .prize { grid-template-columns: 1fr; } }
+  .prize h2 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.15; text-wrap: balance; }
+  .prize-copy p:last-child { margin-top: 10px; color: var(--muted); }
+  .ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 500px) { .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rung { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 14px; display: grid; gap: 4px; }
+  .rung span:first-child { font-size: 12px; color: var(--muted); }
+  .rung b { font-family: var(--display); font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .rung:last-child b { color: var(--ok); }
+  .section-head h2 { font-size: 18px; font-weight: 600; }
+  .section-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .section-head { margin-bottom: 12px; }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--warn); color: var(--fg); border-radius: 999px; padding: 4px 12px; font-size: 13px; background: var(--panel); }
+  .chip b { font-weight: 600; }
+  .chip.muted { border: 1px dashed var(--line); color: var(--muted); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tr.unlocked td { background: var(--ok-soft); }
+  .num { text-align: right; }
+  .rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; font-size: 12.5px; color: var(--muted); }
+  .rank.top { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .who { color: var(--muted); }
+  .who b { color: var(--fg); font-weight: 500; }
+  .pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+  .pip { width: 10px; height: 14px; border-radius: 2px; background: var(--pip); }
+  .pip.on { background: var(--accent); }
+  tr.unlocked .pip.on { background: var(--ok); }
+  .pip-label { font-size: 12px; color: var(--muted); }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.ok { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .pill.warn { border-color: var(--warn); color: var(--warn); }
+  .stake.locked { color: var(--muted); }
+  .stake.locked::after { content: " if unlocked"; font-size: 12px; }
+  .foot { font-size: 12.5px; color: var(--muted); display: grid; gap: 8px; }
+  .foot summary { cursor: pointer; }
+  .foot ul { margin: 8px 0 0; padding-left: 1.2em; }
+  .error { color: var(--warn); }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Ami Helps referral partners</p>
+    <h1>Partner Leaderboard</h1>
+    <p class="lede" id="lede">Loading the latest numbers…</p>
+  </header>
+
+  <section class="kpis" aria-label="Program totals">
+    <div class="card"><p class="kpi-label">Referrals sent</p><p class="kpi-value" id="k-referrals">—</p><p class="kpi-note">Leads partners have referred, all time</p></div>
+    <div class="card"><p class="kpi-label">Deals closed</p><p class="kpi-value" id="k-closed">—</p><p class="kpi-note">Referred leads that became customers</p></div>
+    <div class="card"><p class="kpi-label">Close rate</p><p class="kpi-value" id="k-rate">—</p><p class="kpi-note">Deals closed ÷ referrals sent</p></div>
+    <div class="card"><p class="kpi-label">Partners unlocked</p><p class="kpi-value" id="k-unlocked">—</p><p class="kpi-note"><span id="k-equity">—</span> of the company awarded in total</p></div>
+  </section>
+
+  <section class="card prize">
+    <div class="prize-copy">
+      <p class="eyebrow">The prize</p>
+      <h2>Refer <span class="goal">10</span> leads, own <span class="equity">0.1%</span> of Ami Helps</h2>
+      <p>Every partner who reaches <span class="goal">10</span> referrals earns <span class="equity">0.1%</span> equity in the company. Here is what that stake is worth as Ami Helps grows.</p>
+    </div>
+    <ul class="ladder" aria-label="Value of the stake at different company valuations">
+      <li class="rung"><span>At a $100M valuation</span><b data-v="1e8">—</b></li>
+      <li class="rung"><span>At a $500M valuation</span><b data-v="5e8">—</b></li>
+      <li class="rung"><span>At a $1B valuation</span><b data-v="1e9">—</b></li>
+      <li class="rung"><span>At a $10B valuation</span><b data-v="1e10">—</b></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Closest to unlocking</h2><p>Partners within 3 referrals of the goal</p></div>
+    <ul class="chips" id="closest"><li class="chip muted">Loading…</li></ul>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Leaderboard</h2><p>All partners, ranked by referrals, then deals closed</p></div>
+    <div class="tablewrap">
+      <table aria-label="Partner leaderboard">
+        <thead><tr><th>Rank</th><th>Partner</th><th>Progress to goal</th><th class="num">Referrals</th><th class="num">Closed</th><th>Status</th><th class="num">Stake at a $1B valuation</th></tr></thead>
+        <tbody id="board"><tr><td colspan="7" class="who">Loading partners…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p id="updated"></p>
+    <details>
+      <summary>How the program works</summary>
+      <ul>
+        <li>A referral is a lead a partner sends to Ami Helps. A closed deal is a referred lead that became a customer.</li>
+        <li>Reaching the referral goal unlocks a one-time equity grant. Stake values are illustrations at hypothetical company valuations, not offers or forecasts.</li>
+        <li>Partners are listed by number only, to keep everyone anonymous.</li>
+      </ul>
+    </details>
+  </footer>
+</main>
+
+<script>
+  // Program terms
+  const GOAL = 10;          // referrals needed to unlock equity
+  const EQUITY = 0.001;     // 0.1% of the company
+  const TABLE_VALUATION = 1e9;
+
+  const $ = (id) => document.getElementById(id);
+  const fmtInt = (n) => n.toLocaleString('en-US');
+  const pct = (n) => `${+(n * 100).toFixed(3)}%`;
+  const money = (v) => v >= 1e6 ? `$${+(v / 1e6).toFixed(2)}M` : `$${+(v / 1e3).toFixed(1)}K`;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  document.querySelectorAll('.goal').forEach((e) => { e.textContent = GOAL; });
+  document.querySelectorAll('.equity').forEach((e) => { e.textContent = pct(EQUITY); });
+  document.querySelectorAll('.ladder b').forEach((e) => { e.textContent = money(Number(e.dataset.v) * EQUITY); });
+
+  function render(data) {
+    const rows = data.partners.map((p) => ({
+      partner: Number(p.partner), referrals: Number(p.referrals) || 0, closed: Number(p.closed) || 0,
+    }));
+    rows.sort((a, b) => b.referrals - a.referrals || b.closed - a.closed || a.partner - b.partner);
+    rows.forEach((r, i) => { r.rank = i + 1; r.toGo = Math.max(0, GOAL - r.referrals); r.unlocked = r.referrals >= GOAL; });
+
+    const referrals = rows.reduce((s, r) => s + r.referrals, 0);
+    const closed = rows.reduce((s, r) => s + r.closed, 0);
+    const unlocked = rows.filter((r) => r.unlocked).length;
+
+    $('k-referrals').textContent = fmtInt(referrals);
+    $('k-closed').textContent = fmtInt(closed);
+    $('k-rate').textContent = referrals ? `${+(closed / referrals * 100).toFixed(1)}%` : '0%';
+    $('k-unlocked').textContent = fmtInt(unlocked);
+    $('k-equity').textContent = pct(unlocked * EQUITY);
+
+    const top = rows[0];
+    const lede = $('lede'); lede.replaceChildren();
+    const b1 = el('b', null, fmtInt(unlocked)), b2 = el('b', null, fmtInt(rows.length));
+    lede.append(b1, ' of ', b2, ' partners have unlocked equity so far. ');
+    if (!top || top.referrals === 0) {
+      lede.append(`No referrals logged yet. The first partner to reach ${GOAL} unlocks ${pct(EQUITY)} of the company.`);
+    } else {
+      const tied = rows.filter((r) => r.referrals === top.referrals).length;
+      const who = tied > 1 ? `Partner #${top.partner} and ${tied - 1} other${tied > 2 ? 's' : ''} lead` : `Partner #${top.partner} leads`;
+      lede.append(`${who} with ${top.referrals} referral${top.referrals === 1 ? '' : 's'}${top.unlocked ? '.' : `, ${top.toGo} away from unlocking.`}`);
+    }
+
+    const near = rows.filter((r) => !r.unlocked && r.toGo <= 3).sort((a, b) => a.toGo - b.toGo || a.partner - b.partner);
+    const ul = $('closest'); ul.replaceChildren();
+    if (!near.length) ul.append(el('li', 'chip muted', 'No one is within 3 referrals of unlocking yet.'));
+    near.forEach((r) => { const li = el('li', 'chip'); li.append(el('b', null, `Partner #${r.partner}`), ` · ${r.toGo} to go`); ul.append(li); });
+
+    const tb = $('board'); tb.replaceChildren();
+    rows.forEach((r) => {
+      const tr = tb.insertRow(); if (r.unlocked) tr.className = 'unlocked';
+      tr.insertCell().append(el('span', 'rank' + (r.rank <= 3 && r.referrals > 0 ? ' top' : ''), r.rank));
+      const who = tr.insertCell(); who.className = 'who'; who.append('Partner ', el('b', null, `#${r.partner}`));
+      const prog = tr.insertCell(); const pips = el('span', 'pips'); pips.setAttribute('aria-hidden', 'true');
+      const filled = Math.min(r.referrals, GOAL);
+      for (let i = 0; i < GOAL; i++) pips.append(el('span', 'pip' + (i < filled ? ' on' : '')));
+      prog.append(pips, el('span', 'pip-label', `${filled}/${GOAL}`));
+      const rc = tr.insertCell(); rc.className = 'num'; rc.textContent = r.referrals;
+      const cc = tr.insertCell(); cc.className = 'num'; cc.textContent = r.closed;
+      tr.insertCell().append(r.unlocked ? el('span', 'pill ok', `${pct(EQUITY)} unlocked`) : el('span', 'pill' + (r.toGo <= 3 ? ' warn' : ''), `${r.toGo} to go`));
+      const sc = tr.insertCell(); sc.className = 'num'; sc.append(el('span', 'stake' + (r.unlocked ? '' : ' locked'), money(TABLE_VALUATION * EQUITY)));
+    });
+
+    if (data.updated) {
+      const d = new Date(data.updated + 'T00:00:00');
+      $('updated').textContent = `Last updated ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+    }
+  }
+
+  fetch(`partners.json?t=${Date.now()}`)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(() => {
+      $('lede').textContent = 'The leaderboard didn’t load. Refresh the page to try again.';
+      $('lede').classList.add('error');
+      $('board').replaceChildren();
+      $('closest').replaceChildren();
+    });
+</script>
+</body>
+</html>
