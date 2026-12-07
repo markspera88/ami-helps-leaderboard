@@ -9,71 +9,82 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
-  /* Layout: single centered column, summary → prize → leaderboard */
+  /* Layout: single centered column, summary → offer → bonus race → leaderboard */
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --fg: #17202b; --muted: #5d6877; --line: #e1e5eb;
-    --accent: #2f5bd3; --ok: #1d8a5a; --ok-soft: #e6f4ed; --warn: #b26b00; --pip: #e4e8ee;
+    --accent: #2f5bd3; --ok: #1d8a5a; --ok-soft: #e6f4ed; --gold: #a86a00; --gold-soft: #fbf1de; --track: #e4e8ee;
     --display: "Space Grotesk", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif;
     --radius: 10px; color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0f141b; --panel: #161d26; --fg: #e8edf3; --muted: #9aa6b5; --line: #26303c;
-      --accent: #7c9cff; --ok: #4cc38a; --ok-soft: #17362a; --warn: #e0a341; --pip: #2a3441; color-scheme: dark; }
+      --accent: #7c9cff; --ok: #4cc38a; --ok-soft: #17362a; --gold: #e8b14a; --gold-soft: #3a2d14; --track: #2a3441; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
-  h1, h2, p { margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+  h1, h2, h3, p { margin: 0; }
   .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; text-wrap: balance; }
-  .lede { margin-top: 10px; color: var(--muted); max-width: 65ch; }
+  .lede { margin-top: 10px; color: var(--muted); max-width: 70ch; }
   .lede b { color: var(--fg); font-weight: 600; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
   .kpi-label, .kpi-note { font-size: 12.5px; color: var(--muted); }
-  .kpi-value { font-family: var(--display); font-size: 36px; font-weight: 500; line-height: 1.1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
-  .prize { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; }
-  @media (max-width: 720px) { .prize { grid-template-columns: 1fr; } }
-  .prize h2 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.15; text-wrap: balance; }
-  .prize-copy p:last-child { margin-top: 10px; color: var(--muted); }
+  .kpi-value { font-family: var(--display); font-size: 34px; font-weight: 500; line-height: 1.1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .offer { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .offer h2 { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; text-wrap: balance; }
+  .offer p.body { margin-top: 8px; color: var(--muted); }
+  .offer .bonus { border-color: var(--gold); background: var(--gold-soft); }
+  .offer .bonus .eyebrow { color: var(--gold); }
+  .ladder-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .ladder-card > p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
   .ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 500px) { .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .rung { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 14px; display: grid; gap: 4px; }
-  .rung span:first-child { font-size: 12px; color: var(--muted); }
+  @media (max-width: 560px) { .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rung { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: 14px; display: grid; gap: 2px; }
+  .rung .at { font-size: 12px; color: var(--muted); }
   .rung b { font-family: var(--display); font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .rung .pps { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .rung:last-child b { color: var(--ok); }
+  .section-head { margin-bottom: 12px; }
   .section-head h2 { font-size: 18px; font-weight: 600; }
   .section-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .section-head { margin-bottom: 12px; }
+  .slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .slot { border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px; display: grid; gap: 2px; min-height: 74px; }
+  .slot .n { font-size: 12px; color: var(--muted); }
+  .slot b { font-family: var(--display); font-size: 18px; font-weight: 600; }
+  .slot.open b { color: var(--muted); font-weight: 500; }
+  .slot.claimed { border: 1px solid var(--gold); background: var(--gold-soft); }
+  .slot.claimed .n { color: var(--gold); }
+  .contenders-label { font-size: 12.5px; color: var(--muted); margin: 14px 0 8px; }
   .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 1px solid var(--warn); color: var(--fg); border-radius: 999px; padding: 4px 12px; font-size: 13px; background: var(--panel); }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; background: var(--panel); font-variant-numeric: tabular-nums; }
   .chip b { font-weight: 600; }
-  .chip.muted { border: 1px dashed var(--line); color: var(--muted); }
+  .chip.muted { border-style: dashed; color: var(--muted); }
   .tablewrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
-  tr.unlocked td { background: var(--ok-soft); }
+  tr.has-bonus td { background: var(--gold-soft); }
   .num { text-align: right; }
   .rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; font-size: 12.5px; color: var(--muted); }
   .rank.top { background: var(--fg); color: var(--bg); font-weight: 600; }
   .who { color: var(--muted); }
   .who b { color: var(--fg); font-weight: 500; }
-  .pips { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
-  .pip { width: 10px; height: 14px; border-radius: 2px; background: var(--pip); }
-  .pip.on { background: var(--accent); }
-  tr.unlocked .pip.on { background: var(--ok); }
-  .pip-label { font-size: 12px; color: var(--muted); }
+  .bar { display: inline-block; vertical-align: middle; width: 120px; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; margin-right: 8px; }
+  .bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  tr.has-bonus .bar span, .bar span.full { background: var(--gold); }
+  .bar-label { font-size: 12px; color: var(--muted); }
+  .shares b { font-weight: 600; }
+  .muted { color: var(--muted); }
   .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .pill.ok { border-color: var(--ok); color: var(--ok); font-weight: 600; }
-  .pill.warn { border-color: var(--warn); color: var(--warn); }
-  .stake.locked { color: var(--muted); }
-  .stake.locked::after { content: " if unlocked"; font-size: 12px; }
+  .pill.gold { border-color: var(--gold); color: var(--gold); font-weight: 600; }
   .foot { font-size: 12.5px; color: var(--muted); display: grid; gap: 8px; }
   .foot summary { cursor: pointer; }
   .foot ul { margin: 8px 0 0; padding-left: 1.2em; }
-  .error { color: var(--warn); }
+  .error { color: var(--gold); }
   summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -89,34 +100,46 @@
     <div class="card"><p class="kpi-label">Referrals sent</p><p class="kpi-value" id="k-referrals">—</p><p class="kpi-note">Leads partners have referred, all time</p></div>
     <div class="card"><p class="kpi-label">Deals closed</p><p class="kpi-value" id="k-closed">—</p><p class="kpi-note">Referred leads that became customers</p></div>
     <div class="card"><p class="kpi-label">Close rate</p><p class="kpi-value" id="k-rate">—</p><p class="kpi-note">Deals closed ÷ referrals sent</p></div>
-    <div class="card"><p class="kpi-label">Partners unlocked</p><p class="kpi-value" id="k-unlocked">—</p><p class="kpi-note"><span id="k-equity">—</span> of the company awarded in total</p></div>
+    <div class="card"><p class="kpi-label">Shares earned</p><p class="kpi-value" id="k-shares">—</p><p class="kpi-note">Worth <span id="k-value">—</span> at a <span class="val-base">$10M</span> valuation</p></div>
   </section>
 
-  <section class="card prize">
-    <div class="prize-copy">
-      <p class="eyebrow">The prize</p>
-      <h2>Refer <span class="goal">10</span> leads, own <span class="equity">0.1%</span> of Ami Helps</h2>
-      <p>Every partner who reaches <span class="goal">10</span> referrals earns <span class="equity">0.1%</span> equity in the company. Here is what that stake is worth as Ami Helps grows.</p>
+  <section class="offer" aria-label="How partners earn shares">
+    <div class="card">
+      <p class="eyebrow">Every referral</p>
+      <h2><span class="per-ref">1,000</span> shares for each lead you refer</h2>
+      <p class="body">That's <span class="per-ref-usd">$1,000</span> of equity per referral, granted at the first priced round. No cap: 10 referrals is <span class="ten-refs">10,000</span> shares.</p>
     </div>
-    <ul class="ladder" aria-label="Value of the stake at different company valuations">
-      <li class="rung"><span>At a $100M valuation</span><b data-v="1e8">—</b></li>
-      <li class="rung"><span>At a $500M valuation</span><b data-v="5e8">—</b></li>
-      <li class="rung"><span>At a $1B valuation</span><b data-v="1e9">—</b></li>
-      <li class="rung"><span>At a $10B valuation</span><b data-v="1e10">—</b></li>
+    <div class="card bonus">
+      <p class="eyebrow">Race to <span class="bonus-goal">20</span></p>
+      <h2>+<span class="bonus-shares">10,000</span> bonus shares for the first <span class="bonus-slots">5</span> partners to reach <span class="bonus-goal">20</span> referrals</h2>
+      <p class="body">That's another <span class="bonus-usd">$10,000</span> of equity. A partner who wins a spot at 20 referrals holds <span class="twenty-total">30,000</span> shares.</p>
+    </div>
+  </section>
+
+  <section class="card ladder-card">
+    <h3>What 1,000 shares could be worth</h3>
+    <p>One referral's shares at different company valuations, assuming <span class="shares-out">10,000,000</span> shares outstanding</p>
+    <ul class="ladder" aria-label="Value of 1,000 shares at different valuations">
+      <li class="rung"><span class="at">At $10M (first round)</span><b data-v="1e7">—</b><span class="pps" data-v="1e7">—</span></li>
+      <li class="rung"><span class="at">At $100M</span><b data-v="1e8">—</b><span class="pps" data-v="1e8">—</span></li>
+      <li class="rung"><span class="at">At $1B</span><b data-v="1e9">—</b><span class="pps" data-v="1e9">—</span></li>
+      <li class="rung"><span class="at">At $10B</span><b data-v="1e10">—</b><span class="pps" data-v="1e10">—</span></li>
     </ul>
   </section>
 
-  <section>
-    <div class="section-head"><h2>Closest to unlocking</h2><p>Partners within 3 referrals of the goal</p></div>
-    <ul class="chips" id="closest"><li class="chip muted">Loading…</li></ul>
+  <section class="card" id="race">
+    <div class="section-head"><h2>Bonus race</h2><p id="race-sub">Bonus spots go to the first partners to reach the goal, in order</p></div>
+    <ol class="slots" id="slots" aria-label="Bonus spots"></ol>
+    <p class="contenders-label">Closest to <span class="bonus-goal">20</span></p>
+    <ul class="chips" id="contenders"><li class="chip muted">Loading…</li></ul>
   </section>
 
   <section class="card">
     <div class="section-head"><h2>Leaderboard</h2><p>All partners, ranked by referrals, then deals closed</p></div>
     <div class="tablewrap">
       <table aria-label="Partner leaderboard">
-        <thead><tr><th>Rank</th><th>Partner</th><th>Progress to goal</th><th class="num">Referrals</th><th class="num">Closed</th><th>Status</th><th class="num">Stake at a $1B valuation</th></tr></thead>
-        <tbody id="board"><tr><td colspan="7" class="who">Loading partners…</td></tr></tbody>
+        <thead><tr><th>Rank</th><th>Partner</th><th>Progress to <span class="bonus-goal">20</span></th><th class="num">Referrals</th><th class="num">Closed</th><th class="num">Shares earned</th><th class="num">Value at <span class="val-base">$10M</span></th><th>Bonus</th></tr></thead>
+        <tbody id="board"><tr><td colspan="8" class="who">Loading partners…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -127,7 +150,9 @@
       <summary>How the program works</summary>
       <ul>
         <li>A referral is a lead a partner sends to Ami Helps. A closed deal is a referred lead that became a customer.</li>
-        <li>Reaching the referral goal unlocks a one-time equity grant. Stake values are illustrations at hypothetical company valuations, not offers or forecasts.</li>
+        <li>Each referral earns 1,000 shares, worth $1,000 at the first priced round.</li>
+        <li>The first 5 partners to reach 20 referrals each earn 10,000 bonus shares, worth $10,000 at the first priced round. Spots are awarded in the order partners reach 20.</li>
+        <li>Share counts and values assume a $10M valuation and 10,000,000 shares outstanding ($1 per share). Values at higher valuations are illustrations, not offers or forecasts, and ignore dilution from future rounds.</li>
         <li>Partners are listed by number only, to keep everyone anonymous.</li>
       </ul>
     </details>
@@ -136,67 +161,122 @@
 
 <script>
   // Program terms
-  const GOAL = 10;          // referrals needed to unlock equity
-  const EQUITY = 0.001;     // 0.1% of the company
-  const TABLE_VALUATION = 1e9;
+  const SHARES_OUTSTANDING = 10_000_000;
+  const BASE_VALUATION = 10_000_000;     // assumed first priced round
+  const SHARES_PER_REFERRAL = 1_000;     // $1,000 of equity per referral
+  const BONUS_GOAL = 20;                 // referrals needed for the bonus
+  const BONUS_SLOTS = 5;                 // first 5 partners to reach the goal
+  const BONUS_SHARES = 10_000;           // $10,000 of equity
+  const PRICE = BASE_VALUATION / SHARES_OUTSTANDING;
 
   const $ = (id) => document.getElementById(id);
-  const fmtInt = (n) => n.toLocaleString('en-US');
-  const pct = (n) => `${+(n * 100).toFixed(3)}%`;
-  const money = (v) => v >= 1e6 ? `$${+(v / 1e6).toFixed(2)}M` : `$${+(v / 1e3).toFixed(1)}K`;
+  const int = (n) => Math.round(n).toLocaleString('en-US');
+  const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
+  const short = (v) => v >= 1e9 ? `$${+(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${+(v / 1e3).toFixed(1)}K` : usd(v);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fill = (cls, text) => document.querySelectorAll('.' + cls).forEach((e) => { e.textContent = text; });
 
-  document.querySelectorAll('.goal').forEach((e) => { e.textContent = GOAL; });
-  document.querySelectorAll('.equity').forEach((e) => { e.textContent = pct(EQUITY); });
-  document.querySelectorAll('.ladder b').forEach((e) => { e.textContent = money(Number(e.dataset.v) * EQUITY); });
+  fill('per-ref', int(SHARES_PER_REFERRAL));
+  fill('per-ref-usd', usd(SHARES_PER_REFERRAL * PRICE));
+  fill('ten-refs', int(SHARES_PER_REFERRAL * 10));
+  fill('bonus-goal', BONUS_GOAL);
+  fill('bonus-slots', BONUS_SLOTS);
+  fill('bonus-shares', int(BONUS_SHARES));
+  fill('bonus-usd', usd(BONUS_SHARES * PRICE));
+  fill('twenty-total', int(SHARES_PER_REFERRAL * BONUS_GOAL + BONUS_SHARES));
+  fill('shares-out', int(SHARES_OUTSTANDING));
+  fill('val-base', short(BASE_VALUATION));
+  document.querySelectorAll('.ladder b').forEach((e) => { e.textContent = short(SHARES_PER_REFERRAL * Number(e.dataset.v) / SHARES_OUTSTANDING); });
+  document.querySelectorAll('.ladder .pps').forEach((e) => { e.textContent = `$${(Number(e.dataset.v) / SHARES_OUTSTANDING).toLocaleString('en-US')} per share`; });
 
   function render(data) {
     const rows = data.partners.map((p) => ({
-      partner: Number(p.partner), referrals: Number(p.referrals) || 0, closed: Number(p.closed) || 0,
+      partner: Number(p.partner),
+      referrals: Number(p.referrals) || 0,
+      closed: Number(p.closed) || 0,
+      reachedTwentyOn: p.reachedTwentyOn || null,
     }));
+
+    // Bonus spots: partners at the goal, in the order they reached it (dated first).
+    const winners = rows.filter((r) => r.referrals >= BONUS_GOAL)
+      .sort((a, b) => (a.reachedTwentyOn || '9999') .localeCompare(b.reachedTwentyOn || '9999') || a.partner - b.partner)
+      .slice(0, BONUS_SLOTS);
+    winners.forEach((r, i) => { r.bonusSpot = i + 1; });
+
+    rows.forEach((r) => {
+      r.shares = r.referrals * SHARES_PER_REFERRAL + (r.bonusSpot ? BONUS_SHARES : 0);
+    });
     rows.sort((a, b) => b.referrals - a.referrals || b.closed - a.closed || a.partner - b.partner);
-    rows.forEach((r, i) => { r.rank = i + 1; r.toGo = Math.max(0, GOAL - r.referrals); r.unlocked = r.referrals >= GOAL; });
+    rows.forEach((r, i) => { r.rank = i + 1; });
 
     const referrals = rows.reduce((s, r) => s + r.referrals, 0);
     const closed = rows.reduce((s, r) => s + r.closed, 0);
-    const unlocked = rows.filter((r) => r.unlocked).length;
+    const shares = rows.reduce((s, r) => s + r.shares, 0);
+    const spotsLeft = BONUS_SLOTS - winners.length;
 
-    $('k-referrals').textContent = fmtInt(referrals);
-    $('k-closed').textContent = fmtInt(closed);
+    $('k-referrals').textContent = int(referrals);
+    $('k-closed').textContent = int(closed);
     $('k-rate').textContent = referrals ? `${+(closed / referrals * 100).toFixed(1)}%` : '0%';
-    $('k-unlocked').textContent = fmtInt(unlocked);
-    $('k-equity').textContent = pct(unlocked * EQUITY);
+    $('k-shares').textContent = int(shares);
+    $('k-value').textContent = usd(shares * PRICE);
 
     const top = rows[0];
     const lede = $('lede'); lede.replaceChildren();
-    const b1 = el('b', null, fmtInt(unlocked)), b2 = el('b', null, fmtInt(rows.length));
-    lede.append(b1, ' of ', b2, ' partners have unlocked equity so far. ');
+    lede.append('Partners have earned ', el('b', null, `${int(shares)} shares`), ' so far. ');
     if (!top || top.referrals === 0) {
-      lede.append(`No referrals logged yet. The first partner to reach ${GOAL} unlocks ${pct(EQUITY)} of the company.`);
+      lede.append(`No referrals logged yet. Every referral earns ${int(SHARES_PER_REFERRAL)} shares.`);
     } else {
       const tied = rows.filter((r) => r.referrals === top.referrals).length;
       const who = tied > 1 ? `Partner #${top.partner} and ${tied - 1} other${tied > 2 ? 's' : ''} lead` : `Partner #${top.partner} leads`;
-      lede.append(`${who} with ${top.referrals} referral${top.referrals === 1 ? '' : 's'}${top.unlocked ? '.' : `, ${top.toGo} away from unlocking.`}`);
+      lede.append(`${who} with ${top.referrals} referral${top.referrals === 1 ? '' : 's'}. `);
     }
+    lede.append(el('b', null, `${spotsLeft} of ${BONUS_SLOTS}`), ' bonus spots are still open.');
 
-    const near = rows.filter((r) => !r.unlocked && r.toGo <= 3).sort((a, b) => a.toGo - b.toGo || a.partner - b.partner);
-    const ul = $('closest'); ul.replaceChildren();
-    if (!near.length) ul.append(el('li', 'chip muted', 'No one is within 3 referrals of unlocking yet.'));
-    near.forEach((r) => { const li = el('li', 'chip'); li.append(el('b', null, `Partner #${r.partner}`), ` · ${r.toGo} to go`); ul.append(li); });
+    // Bonus slots
+    const ol = $('slots'); ol.replaceChildren();
+    for (let i = 1; i <= BONUS_SLOTS; i++) {
+      const w = winners[i - 1];
+      const li = el('li', 'slot ' + (w ? 'claimed' : 'open'));
+      li.append(el('span', 'n', `Spot ${i}`), el('b', null, w ? `Partner #${w.partner}` : 'Open'));
+      if (w) li.append(el('span', 'n', `+${int(BONUS_SHARES)} shares`));
+      ol.append(li);
+    }
+    $('race-sub').textContent = spotsLeft
+      ? `${spotsLeft} of ${BONUS_SLOTS} spots open. Spots go to the first partners to reach ${BONUS_GOAL} referrals, in order.`
+      : `All ${BONUS_SLOTS} bonus spots have been claimed.`;
 
+    // Contenders: closest to the goal without a spot
+    const ul = $('contenders'); ul.replaceChildren();
+    const contenders = spotsLeft ? rows.filter((r) => !r.bonusSpot && r.referrals > 0).slice(0, 5) : [];
+    if (!spotsLeft) ul.append(el('li', 'chip muted', 'The race is over.'));
+    else if (!contenders.length) ul.append(el('li', 'chip muted', 'No referrals logged yet. Every spot is up for grabs.'));
+    contenders.forEach((r) => {
+      const li = el('li', 'chip');
+      li.append(el('b', null, `Partner #${r.partner}`), ` · ${Math.max(0, BONUS_GOAL - r.referrals)} to go`);
+      ul.append(li);
+    });
+
+    // Leaderboard
     const tb = $('board'); tb.replaceChildren();
     rows.forEach((r) => {
-      const tr = tb.insertRow(); if (r.unlocked) tr.className = 'unlocked';
+      const tr = tb.insertRow(); if (r.bonusSpot) tr.className = 'has-bonus';
       tr.insertCell().append(el('span', 'rank' + (r.rank <= 3 && r.referrals > 0 ? ' top' : ''), r.rank));
       const who = tr.insertCell(); who.className = 'who'; who.append('Partner ', el('b', null, `#${r.partner}`));
-      const prog = tr.insertCell(); const pips = el('span', 'pips'); pips.setAttribute('aria-hidden', 'true');
-      const filled = Math.min(r.referrals, GOAL);
-      for (let i = 0; i < GOAL; i++) pips.append(el('span', 'pip' + (i < filled ? ' on' : '')));
-      prog.append(pips, el('span', 'pip-label', `${filled}/${GOAL}`));
-      const rc = tr.insertCell(); rc.className = 'num'; rc.textContent = r.referrals;
-      const cc = tr.insertCell(); cc.className = 'num'; cc.textContent = r.closed;
-      tr.insertCell().append(r.unlocked ? el('span', 'pill ok', `${pct(EQUITY)} unlocked`) : el('span', 'pill' + (r.toGo <= 3 ? ' warn' : ''), `${r.toGo} to go`));
-      const sc = tr.insertCell(); sc.className = 'num'; sc.append(el('span', 'stake' + (r.unlocked ? '' : ' locked'), money(TABLE_VALUATION * EQUITY)));
+      const prog = tr.insertCell();
+      const bar = el('span', 'bar'); bar.setAttribute('aria-hidden', 'true');
+      const fillEl = el('span', r.referrals >= BONUS_GOAL ? 'full' : '');
+      fillEl.style.width = `${Math.min(100, r.referrals / BONUS_GOAL * 100)}%`;
+      bar.append(fillEl);
+      prog.append(bar, el('span', 'bar-label', `${Math.min(r.referrals, BONUS_GOAL)}/${BONUS_GOAL}`));
+      const rc = tr.insertCell(); rc.className = 'num'; rc.textContent = int(r.referrals);
+      const cc = tr.insertCell(); cc.className = 'num'; cc.textContent = int(r.closed);
+      const sc = tr.insertCell(); sc.className = 'num shares'; sc.append(el('b', null, int(r.shares)));
+      const vc = tr.insertCell(); vc.className = 'num' + (r.shares ? '' : ' muted'); vc.textContent = usd(r.shares * PRICE);
+      let pill;
+      if (r.bonusSpot) pill = el('span', 'pill gold', `Spot ${r.bonusSpot} · +${int(BONUS_SHARES)}`);
+      else if (r.referrals >= BONUS_GOAL || !spotsLeft) pill = el('span', 'pill', 'Spots filled');
+      else pill = el('span', 'pill', `${BONUS_GOAL - r.referrals} to go`);
+      tr.insertCell().append(pill);
     });
 
     if (data.updated) {
@@ -212,7 +292,7 @@
       $('lede').textContent = 'The leaderboard didn’t load. Refresh the page to try again.';
       $('lede').classList.add('error');
       $('board').replaceChildren();
-      $('closest').replaceChildren();
+      $('contenders').replaceChildren();
     });
 </script>
 </body>
