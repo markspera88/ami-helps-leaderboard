@@ -35,8 +35,12 @@
   .offer { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .offer h2 { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; text-wrap: balance; }
   .offer p.body { margin-top: 8px; color: var(--muted); }
-  .offer .bonus { border-color: var(--gold); background: var(--gold-soft); }
-  .offer .bonus .eyebrow { color: var(--gold); }
+  .offer h2 sup { font-size: .55em; vertical-align: super; line-height: 0; }
+  .offer .fine { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .hero { border: 2px solid var(--gold); background: var(--gold-soft); border-radius: 14px; padding: clamp(22px, 4vw, 40px); display: grid; gap: 12px; }
+  .hero .eyebrow { color: var(--gold); font-weight: 600; margin: 0; }
+  .hero h2 { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 5.2vw, 54px); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
+  .hero .body { color: var(--muted); font-size: 16px; max-width: 70ch; }
   .ladder-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .ladder-card > p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
   .ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -96,6 +100,12 @@
     <p class="lede" id="lede">Loading the latest numbers…</p>
   </header>
 
+  <section class="hero" aria-label="Bonus offer">
+    <p class="eyebrow">Race to <span class="bonus-goal">20</span> · <span id="hero-open">5 of 5 spots open</span></p>
+    <h2>+<span class="bonus-shares">10,000</span> bonus shares for the first <span class="bonus-slots">5</span> partners to reach <span class="bonus-goal">20</span> referrals</h2>
+    <p class="body">That's another <span class="bonus-usd">$10,000</span> of equity on top of what you earn per referral. A partner who wins a spot at <span class="bonus-goal">20</span> referrals holds <span class="twenty-total">30,000</span> shares.</p>
+  </section>
+
   <section class="kpis" aria-label="Program totals">
     <div class="card"><p class="kpi-label">Referrals sent</p><p class="kpi-value" id="k-referrals">—</p><p class="kpi-note">Leads partners have referred, all time</p></div>
     <div class="card"><p class="kpi-label">Deals closed</p><p class="kpi-value" id="k-closed">—</p><p class="kpi-note">Referred leads that became customers</p></div>
@@ -106,20 +116,16 @@
   <section class="offer" aria-label="How partners earn shares">
     <div class="card">
       <p class="eyebrow">Every referral</p>
-      <h2><span class="per-ref">1,000</span> shares for each lead you refer</h2>
+      <h2><span class="per-ref">1,000</span> shares<sup>*</sup> for each lead you refer</h2>
       <p class="body">That's <span class="per-ref-usd">$1,000</span> of equity per referral, granted at the first priced round. No cap: 10 referrals is <span class="ten-refs">10,000</span> shares.</p>
-    </div>
-    <div class="card bonus">
-      <p class="eyebrow">Race to <span class="bonus-goal">20</span></p>
-      <h2>+<span class="bonus-shares">10,000</span> bonus shares for the first <span class="bonus-slots">5</span> partners to reach <span class="bonus-goal">20</span> referrals</h2>
-      <p class="body">That's another <span class="bonus-usd">$10,000</span> of equity. A partner who wins a spot at 20 referrals holds <span class="twenty-total">30,000</span> shares.</p>
+      <p class="fine">*Equity is granted on a dollar basis. Share count assumes a $10 million initial priced round. Priced round could be higher or lower.</p>
     </div>
   </section>
 
   <section class="card ladder-card">
-    <h3>What 1,000 shares could be worth</h3>
-    <p>One referral's shares at different company valuations, assuming <span class="shares-out">10,000,000</span> shares outstanding</p>
-    <ul class="ladder" aria-label="Value of 1,000 shares at different valuations">
+    <h3>What <span class="ladder-shares">30,000</span> shares could be worth</h3>
+    <p>A bonus winner's shares at <span class="bonus-goal">20</span> referrals (<span class="twenty-base">20,000</span> + <span class="bonus-shares">10,000</span> bonus) at different company valuations, assuming <span class="shares-out">10,000,000</span> shares outstanding</p>
+    <ul class="ladder" aria-label="Value of a bonus winner's shares at different valuations">
       <li class="rung"><span class="at">At $10M (first round)</span><b data-v="1e7">—</b><span class="pps" data-v="1e7">—</span></li>
       <li class="rung"><span class="at">At $100M</span><b data-v="1e8">—</b><span class="pps" data-v="1e8">—</span></li>
       <li class="rung"><span class="at">At $1B</span><b data-v="1e9">—</b><span class="pps" data-v="1e9">—</span></li>
@@ -186,7 +192,10 @@
   fill('twenty-total', int(SHARES_PER_REFERRAL * BONUS_GOAL + BONUS_SHARES));
   fill('shares-out', int(SHARES_OUTSTANDING));
   fill('val-base', short(BASE_VALUATION));
-  document.querySelectorAll('.ladder b').forEach((e) => { e.textContent = short(SHARES_PER_REFERRAL * Number(e.dataset.v) / SHARES_OUTSTANDING); });
+  const LADDER_SHARES = SHARES_PER_REFERRAL * BONUS_GOAL + BONUS_SHARES;   // a bonus winner at 20 referrals
+  fill('ladder-shares', int(LADDER_SHARES));
+  fill('twenty-base', int(SHARES_PER_REFERRAL * BONUS_GOAL));
+  document.querySelectorAll('.ladder b').forEach((e) => { e.textContent = short(LADDER_SHARES * Number(e.dataset.v) / SHARES_OUTSTANDING); });
   document.querySelectorAll('.ladder .pps').forEach((e) => { e.textContent = `$${(Number(e.dataset.v) / SHARES_OUTSTANDING).toLocaleString('en-US')} per share`; });
 
   function render(data) {
@@ -241,6 +250,7 @@
       if (w) li.append(el('span', 'n', `+${int(BONUS_SHARES)} shares`));
       ol.append(li);
     }
+    $('hero-open').textContent = spotsLeft ? `${spotsLeft} of ${BONUS_SLOTS} spots open` : 'all spots claimed';
     $('race-sub').textContent = spotsLeft
       ? `${spotsLeft} of ${BONUS_SLOTS} spots open. Spots go to the first partners to reach ${BONUS_GOAL} referrals, in order.`
       : `All ${BONUS_SLOTS} bonus spots have been claimed.`;
