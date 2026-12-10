@@ -49,6 +49,8 @@
   .rung .at { font-size: 12px; color: var(--muted); }
   .rung b { font-family: var(--display); font-weight: 600; font-size: 24px; font-variant-numeric: tabular-nums; }
   .rung .pps { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rung .tag { justify-self: start; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-bottom: 4px; }
+  .disclaimer { border-top: 1px solid var(--line); padding-top: 12px; }
   .rung:last-child b { color: var(--ok); }
   .section-head { margin-bottom: 12px; }
   .section-head h2 { font-size: 18px; font-weight: 600; }
@@ -124,12 +126,12 @@
 
   <section class="card ladder-card">
     <h3>What <span class="ladder-shares">30,000</span> shares could be worth</h3>
-    <p>A bonus winner's shares at <span class="bonus-goal">20</span> referrals (<span class="twenty-base">20,000</span> + <span class="bonus-shares">10,000</span> bonus) at different company valuations, assuming <span class="shares-out">10,000,000</span> shares outstanding</p>
+    <p>Here's what a bonus winner's stake (<span class="twenty-base">20,000</span> + <span class="bonus-shares">10,000</span> bonus shares) looks like as Ami Helps grows. Hypothetical valuations, assuming <span class="shares-out">10,000,000</span> shares outstanding.</p>
     <ul class="ladder" aria-label="Value of a bonus winner's shares at different valuations">
-      <li class="rung"><span class="at">At $10M (first round)</span><b data-v="1e7">—</b><span class="pps" data-v="1e7">—</span></li>
-      <li class="rung"><span class="at">At $100M</span><b data-v="1e8">—</b><span class="pps" data-v="1e8">—</span></li>
-      <li class="rung"><span class="at">At $1B</span><b data-v="1e9">—</b><span class="pps" data-v="1e9">—</span></li>
-      <li class="rung"><span class="at">At $10B</span><b data-v="1e10">—</b><span class="pps" data-v="1e10">—</span></li>
+      <li class="rung"><span class="tag">Starting point</span><span class="at">At $10M (assumed first round)</span><b data-v="1e7">—</b><span class="pps" data-v="1e7">—</span></li>
+      <li class="rung"><span class="tag">Hypothetical</span><span class="at">If we reach $100M</span><b data-v="1e8">—</b><span class="pps" data-v="1e8">—</span></li>
+      <li class="rung"><span class="tag">Hypothetical</span><span class="at">If we reach $1B</span><b data-v="1e9">—</b><span class="pps" data-v="1e9">—</span></li>
+      <li class="rung"><span class="tag">Hypothetical</span><span class="at">If we reach $10B</span><b data-v="1e10">—</b><span class="pps" data-v="1e10">—</span></li>
     </ul>
   </section>
 
@@ -151,6 +153,7 @@
   </section>
 
   <footer class="foot">
+    <p class="disclaimer">Illustrative only. Not an offer to sell securities. Equity grants are subject to a signed partner agreement and board approval, and the final share count depends on the priced round.</p>
     <p id="updated"></p>
     <details>
       <summary>How the program works</summary>
