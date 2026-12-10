@@ -142,7 +142,7 @@
       <p>A “Qualified Referral” is a prospective customer introduced by the Partner that the Company accepts as new to the Company and a genuine lead, as reasonably determined by the Company. The Partner will make introductions honestly, with the prospect’s permission, and in compliance with applicable laws, including anti-spam and privacy laws.</p>
 
       <h3>3. Referral equity</h3>
-      <p>The Company intends to grant the Partner $1,000 of equity for each Qualified Referral, priced at the price per share or unit set in the Company’s first priced equity financing. For illustration only: at a $10,000,000 valuation with 10,000,000 shares outstanding, each Qualified Referral would equal 1,000 shares.</p>
+      <p>The Company intends to grant the Partner $1,000 of either USD or $1,000 of equity for each Qualified Referral, priced at the price per share or unit set in the Company’s first priced equity financing. For illustration only: at a $10,000,000 valuation with 10,000,000 shares outstanding, each Qualified Referral would equal 1,000 shares.</p>
 
       <h3>4. Bonus equity</h3>
       <p>The first five partners in the program to reach 20 Qualified Referrals are each intended to receive an additional $10,000 of equity on the same basis. Bonus spots are awarded in the order partners reach 20 Qualified Referrals, as recorded by the Company.</p>
@@ -170,7 +170,7 @@
 
       <h3>12. Signature and governing law</h3>
       <p>The Partner agrees to sign this memorandum electronically, and that their typed signature has the same effect as a handwritten one. This memorandum is governed by the laws of the State of California.</p>
-      <p class="parties" style="margin-top:10px">Version 1, December 9, 2026.</p>
+      <p class="parties" style="margin-top:10px">Version 2, December 9, 2026.</p>
     </article>
 
     <form class="form" id="mou-form" novalidate>
@@ -290,7 +290,7 @@
   // Partner gate. A device that hasn't signed sees the MOU; after signing it gets
   // the password, which it needs on later visits. Unlocked state lasts for the browser session.
   const SIGN_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwAZEfRHdEUe8oj4-NOv-qadN2-Q5HtnGE7ut4DkJJYJ8yKbTDgzOzTY1y64iDKpCCIWQ/exec';   // Google Apps Script web app URL that saves signatures to the Google Sheet
-  const MOU_VERSION = 'v1 (2026-12-09)';
+  const MOU_VERSION = 'v2 (2026-12-09)';
   const PW_SHA256 = '235d9fc2924a1cba5d7fc6b8b4916a3ada5d75203c17763ee5dc1bdd74190655';
   const SIGNED_KEY = 'amihelps.mou', OPEN_KEY = 'amihelps.unlocked';
 
